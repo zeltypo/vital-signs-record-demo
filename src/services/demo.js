@@ -7,7 +7,7 @@ export function createDemoStore() {
       id: crypto.randomUUID(), recorded_at: atLocalTime(date, '07:30'),
       systolic: 115 + (index * 7) % 13, diastolic: 72 + (index * 3) % 10,
       oxygen_saturation: 97 + index % 3, pulse_rate: 69 + (index * 4) % 15,
-      temperature: 36.3 + index % 5 / 10, respiratory_rate: 15 + index % 4,
+      temperature: (363 + index % 5) / 10, respiratory_rate: 15 + index % 4,
       blood_glucose: index % 3 ? 91 + (index * 7) % 23 : null,
     };
   });
