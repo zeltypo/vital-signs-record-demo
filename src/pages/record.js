@@ -6,7 +6,7 @@ export function recordPage(store, appName, consent) {
   const latest = el('div', {}, notice('Loading latest record…'));
   const node = el('div', { class: 'record-page' },
     el('h1', { tabindex: '-1' }, appName),
-    el('p', { class: 'page-intro' }, 'Record your daily vital signs.'),
+    el('p', { class: 'page-intro', lang: 'fil' }, 'Ilagay ang mga sukat na nakuha mo, tapos pindutin ang Save Record.'),
     el('section', { class: 'panel', 'aria-label': 'Measurements' }, recordForm({
       consent, onSave: (id, record) => store.save(id, record), onSuccess: loadLatest,
     })),

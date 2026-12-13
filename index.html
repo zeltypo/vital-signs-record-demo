@@ -5,11 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="apple-mobile-web-app-title" content="Vital Signs">
   <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg">
+  <link rel="manifest" href="%BASE_URL%manifest.webmanifest">
+  <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png">
   <title>Vital Signs Record</title>
+  <style>
+    body { margin: 0; }
+    .start-screen { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 1rem; box-sizing: border-box; background: #f4f7f3; color: #1e3b33; text-align: center; font: 1rem/1.5 system-ui, sans-serif; }
+    .start-screen img { width: 76px; height: 76px; border-radius: 20px; }
+    .start-screen strong { display: block; margin: .8rem 0 .3rem; font-size: 1.5rem; }
+    .start-screen p { margin: 0; }
+  </style>
 </head>
 <body>
-  <div id="app"></div>
+  <div id="app">
+    <div class="start-screen" role="status" lang="fil">
+      <div>
+        <img src="%BASE_URL%icons/app-192.png" width="76" height="76" alt="">
+        <strong>Vital Signs Record</strong>
+        <p>Binubuksan ang app...</p>
+      </div>
+    </div>
+  </div>
   <noscript>Enable JavaScript to use Vital Signs Record.</noscript>
   <script type="module" src="/src/main.js"></script>
 </body>

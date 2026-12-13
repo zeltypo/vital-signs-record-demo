@@ -1,6 +1,5 @@
 import { button, el, icon } from './dom.js';
 
-const seenKey = 'vital-signs-guide-seen-v2';
 const steps = [
   {
     title: 'Palakihin ang mga letra',
@@ -35,7 +34,6 @@ const steps = [
 ];
 
 export function createGuide(isDemo, sizeControls) {
-  let seen = false;
   let index = 0;
   let returnFocus;
   const progress = el('p', { class: 'guide-progress' });
@@ -60,8 +58,6 @@ export function createGuide(isDemo, sizeControls) {
   progress, card, el('div', { class: 'guide-actions' }, back, next));
 
   dialog.addEventListener('close', () => {
-    seen = true;
-    try { localStorage.setItem(seenKey, '1'); } catch { /* Optional preference. */ }
     returnFocus?.focus();
   });
 
@@ -91,10 +87,8 @@ export function createGuide(isDemo, sizeControls) {
 
   return {
     dialog,
-    open(trigger, firstVisitOnly = false) {
+    open(trigger) {
       if (dialog.open) return;
-      try { seen ||= localStorage.getItem(seenKey) === '1'; } catch { /* Optional preference. */ }
-      if (firstVisitOnly && seen) return;
       returnFocus = trigger;
       index = 0;
       dialog.showModal();

@@ -33,5 +33,6 @@ export function loginPage(auth, appName) {
       submit.disabled = false;
     }
   }
-  return el('section', { class: 'panel login-panel' }, el('h1', {}, appName), form);
+  return el('section', { class: 'panel login-panel' }, el('h1', {}, 'Sign In'),
+    el('p', { class: 'page-intro', lang: 'fil' }, 'Gamitin ang account na ginawa para sa ' + appName + '.'), form);
 }

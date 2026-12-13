@@ -4,6 +4,8 @@ import './styles/main.css';
 import './styles/guide.css';
 import { button, el, failure, icon, notice } from './components/dom.js';
 import { createGuide } from './components/guide.js';
+import { createWelcome } from './components/welcome.js';
+import { installControl } from './components/install.js';
 import { recordPage } from './pages/record.js';
 import { historyPage } from './pages/history.js';
 
@@ -58,11 +60,12 @@ function textControls() {
     el('div', { class: 'scale-options', role: 'group', 'aria-label': 'Text size' }, choices));
 }
 
-function topBar(showName, signOut, guideButton) {
+function topBar(showName, signOut, guideButton, installButton) {
   return el('header', { class: 'app-header' }, el('div', { class: 'shell header-inner' },
     el('div', { class: 'brand' }, el('span', { class: 'brand-icon' }, icon('activity')), showName ? appName : null),
-    el('div', { class: 'header-controls' }, textControls(), guideButton,
-      signOut && button('Sign Out', signOut, 'btn btn-outline-primary sign-out'))));
+    el('div', { class: 'header-controls' }, textControls(),
+      el('div', { class: 'header-actions' }, guideButton, installButton,
+        signOut && button('Sign Out', signOut, 'btn btn-outline-primary sign-out')))));
 }
 
 function showStatus(text, kind = 'info', action) {
@@ -74,8 +77,17 @@ function showStatus(text, kind = 'info', action) {
 
 function showLogin(loginPage) {
   disposePage();
-  app.replaceChildren(topBar(false),
-    el('main', { class: 'shell login-shell' }, loginPage(auth, appName)), footer());
+  const login = loginPage(auth, appName);
+  const welcome = createWelcome({
+    demo: false, signedIn: false, sizes: textControls(),
+    onContinue: () => login.querySelector('input[type=email]')?.focus(),
+  });
+  const help = button([icon('question-circle'), 'Gabay'], () => welcome.open(help),
+    'btn btn-outline-primary header-action', { lang: 'fil', 'aria-haspopup': 'dialog' });
+  const install = installControl();
+  app.replaceChildren(topBar(true, null, help, install.action),
+    el('main', { class: 'shell login-shell' }, login), footer(), welcome.dialog, install.dialog);
+  welcome.open(null, true);
 }
 
 function showWorkspace() {
@@ -90,14 +102,16 @@ function showWorkspace() {
     button([icon(glyph), el('span', {}, label)], () => openPage(label, true), 'btn nav-button', { 'data-page': label })));
   main = el('main', { class: 'shell workspace', id: 'main' });
   const guide = createGuide(__DEMO__, textControls());
+  const welcome = createWelcome({ demo: __DEMO__, signedIn: true, sizes: textControls() });
+  const install = installControl();
   const guideButton = button([icon('question-circle'), 'Gabay'], () => guide.open(guideButton),
-    'btn btn-outline-primary', { lang: 'fil', 'aria-haspopup': 'dialog' });
+    'btn btn-outline-primary header-action', { lang: 'fil', 'aria-haspopup': 'dialog' });
   app.replaceChildren(
     el('a', { href: '#main', class: 'visually-hidden-focusable skip-link' }, 'Skip to content'),
-    topBar(true, __DEMO__ ? null : signOut, guideButton),
-    el('div', { class: 'shell nav-shell' }, nav), main, footer(), guide.dialog);
+    topBar(true, __DEMO__ ? null : signOut, guideButton, install.action),
+    el('div', { class: 'shell nav-shell' }, nav), main, footer(), guide.dialog, welcome.dialog, install.dialog);
   openPage('Record');
-  guide.open(guideButton, true);
+  welcome.open(null, true);
 }
 
 async function openPage(section, focusHeading = false) {
@@ -159,7 +173,6 @@ async function start() {
     }
     ({ auth, store } = services);
     const { loginPage } = await import('./pages/login.js');
-    showStatus('Checking sign-in…');
     auth.onAuthStateChange((_event, session) => {
       if (leaving) return;
       const id = session?.user?.is_anonymous ? null : session?.user?.id;
