@@ -39,7 +39,7 @@ test('accepts decimal measurements and preserves blank or zero readings', () => 
   assert.equal(record.pulse_rate, 0);
   assert.equal(record.blood_glucose, null);
   assert.equal(groupValue(record, groups[2]), '0 bpm');
-  assert.equal(groupValue(record, groups[5]), '-');
+  assert.equal(groupValue(record, groups[5]), '—');
 });
 
 test('requires paired blood pressure and preserves unusual positive readings', () => {

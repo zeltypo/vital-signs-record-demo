@@ -85,8 +85,8 @@ export function recordForm({ row, consent, onSave, onCancel, onSuccess }) {
     Object.values(inputs).forEach(input => { input.readOnly = true; });
     if (permission) permission.disabled = true;
     const label = submit.textContent;
-    submit.textContent = 'Saving.';
-    message.replaceChildren(notice('Saving record.'));
+    submit.textContent = 'Saving…';
+    message.replaceChildren(notice('Saving record…'));
     try {
       await onSave(lastAttempt.id, result.record);
       if (!form.isConnected) return;

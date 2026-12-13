@@ -33,7 +33,7 @@ export function trendsPage(store) {
     chart?.destroy();
     chart = null;
     rows = null;
-    results.replaceChildren(notice('Loading trends.'));
+    results.replaceChildren(notice('Loading trends…'));
     try {
       const records = await store.trend(bounds);
       if (request !== id || !node.isConnected) return;
@@ -84,8 +84,8 @@ export function trendsPage(store) {
           tooltip: {
             titleFont: font, bodyFont: font,
             callbacks: {
-              title: items => displayDate(items[0].parsed.x) + ' � ' + displayTime(items[0].parsed.x),
-              label: item => item.dataset.label + ' � ' + item.parsed.y + ' ' + unit,
+              title: items => displayDate(items[0].parsed.x) + ' · ' + displayTime(items[0].parsed.x),
+              label: item => item.dataset.label + ' · ' + item.parsed.y + ' ' + unit,
             },
           },
         },
@@ -120,7 +120,7 @@ function addTextReadings(details, rows, group, unit) {
   function render(focus = false) {
     const list = el('ul', { class: 'trend-text-list' },
       rows.slice(page * textPageSize, (page + 1) * textPageSize).map(row => el('li', {},
-        el('strong', {}, displayDate(row.recorded_at) + ' � ' + displayTime(row.recorded_at)),
+        el('strong', {}, displayDate(row.recorded_at) + ' · ' + displayTime(row.recorded_at)),
         el('span', {}, group.keys.map(key =>
           (group.keys.length > 1 ? measurements[key].label + ' ' : '') + row[key] + ' ' + unit).join(' / ')))));
     content.replaceChildren(list);

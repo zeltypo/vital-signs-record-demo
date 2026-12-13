@@ -31,7 +31,7 @@ export function historyPage(store) {
 
   async function load(focusResults = false) {
     const token = ++request;
-    results.replaceChildren(notice('Loading records.'));
+    results.replaceChildren(notice('Loading records…'));
     if (date.value && !dayBounds(date.value).from) {
       results.replaceChildren(notice('Enter a valid filter date.', 'danger'));
       return;
@@ -122,7 +122,7 @@ export function historyPage(store) {
     const remove = button('Delete Record', async () => {
       remove.disabled = true;
       cancel.disabled = true;
-      remove.textContent = 'Deleting.';
+      remove.textContent = 'Deleting…';
       try {
         await store.remove(row.id);
         if (!node.isConnected) return;

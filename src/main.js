@@ -101,12 +101,12 @@ async function openPage(section, focusHeading = false) {
     if (item.dataset.page === section) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   });
-  const banner = __DEMO__ ? notice('Demo - Fictional Data Only. Changes reset when you reload.') : null;
+  const banner = __DEMO__ ? notice('Demo — Fictional Data Only. Changes reset when you reload.') : null;
   try {
     if (section === 'Record') currentPage = recordPage(store, appName, consent);
     if (section === 'History') currentPage = historyPage(store);
     if (section === 'Trends') {
-      main.replaceChildren(...(banner ? [banner] : []), notice('Loading trends.'));
+      main.replaceChildren(...(banner ? [banner] : []), notice('Loading trends…'));
       const { trendsPage } = await import('./pages/trends.js');
       if (request !== pageRequest) return;
       currentPage = trendsPage(store);
@@ -123,7 +123,7 @@ async function openPage(section, focusHeading = false) {
 
 async function signOut() {
   leaving = true;
-  showStatus('Signing out.');
+  showStatus('Signing out…');
   try {
     const { error } = await auth.signOut({ scope: 'local' });
     if (error) throw error;
@@ -152,7 +152,7 @@ async function start() {
     }
     ({ auth, store } = services);
     const { loginPage } = await import('./pages/login.js');
-    showStatus('Checking sign-in.');
+    showStatus('Checking sign-in…');
     auth.onAuthStateChange((_event, session) => {
       if (leaving) return;
       const id = session?.user?.is_anonymous ? null : session?.user?.id;

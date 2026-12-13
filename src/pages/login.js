@@ -17,7 +17,7 @@ export function loginPage(auth, appName) {
   async function signIn(event) {
     event.preventDefault();
     if (submit.disabled) return;
-    status.replaceChildren(notice('Signing in.'));
+    status.replaceChildren(notice('Signing in…'));
     submit.disabled = true;
     try {
       const { error } = await auth.signInWithPassword({ email: email.value.trim(), password: password.value });

@@ -3,7 +3,7 @@ import { recordForm } from '../components/record-form.js';
 import { readingCard } from '../components/reading.js';
 
 export function recordPage(store, appName, consent) {
-  const latest = el('div', {}, notice('Loading latest record.'));
+  const latest = el('div', {}, notice('Loading latest record…'));
   const node = el('div', { class: 'record-page' },
     el('h1', { tabindex: '-1' }, appName),
     el('p', { class: 'page-intro' }, 'Record your daily vital signs.'),

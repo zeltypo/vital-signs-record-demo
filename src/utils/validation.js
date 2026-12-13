@@ -3,15 +3,15 @@ import { atLocalTime } from './datetime.js';
 export const measurements = {
   systolic: { label: 'Systolic', unit: 'mmHg', min: 1, max: 2147483647, decimals: 0 },
   diastolic: { label: 'Diastolic', unit: 'mmHg', min: 1, max: 2147483647, decimals: 0 },
-  oxygen_saturation: { label: 'Oxygen Saturation (SpO2)', unit: '%', min: 0, max: 100, decimals: 2 },
+  oxygen_saturation: { label: 'Oxygen Saturation (SpO₂)', unit: '%', min: 0, max: 100, decimals: 2 },
   pulse_rate: { label: 'Pulse Rate', unit: 'bpm', min: 0, max: 2147483647, decimals: 0 },
-  temperature: { label: 'Temperature', unit: '�C', min: -273.1, max: 999.9, decimals: 1 },
+  temperature: { label: 'Temperature', unit: '°C', min: -273.1, max: 999.9, decimals: 1 },
   respiratory_rate: { label: 'Respiratory Rate', unit: 'breaths/min', min: 0, max: 2147483647, decimals: 0 },
   blood_glucose: { label: 'Capillary Blood Glucose', unit: 'mg/dL', min: 0, max: 99999.99, decimals: 2 },
 };
 export const groups = [
   { label: 'Blood Pressure', short: 'BP', keys: ['systolic', 'diastolic'] },
-  { label: 'Oxygen Saturation', short: 'O2 Sat', keys: ['oxygen_saturation'] },
+  { label: 'Oxygen Saturation', short: 'O₂ Sat', keys: ['oxygen_saturation'] },
   { label: 'Pulse Rate', short: 'PR', keys: ['pulse_rate'] },
   { label: 'Temperature', short: 'TEMP', keys: ['temperature'] },
   { label: 'Respiratory Rate', short: 'RR', keys: ['respiratory_rate'] },
@@ -57,5 +57,5 @@ export function validate(values) {
 
 export function groupValue(row, group) {
   const values = group.keys.map(key => row[key]);
-  return values.some(value => value == null) ? '-' : values.join('/') + ' ' + measurements[group.keys[0]].unit;
+  return values.some(value => value == null) ? '—' : values.join('/') + ' ' + measurements[group.keys[0]].unit;
 }
