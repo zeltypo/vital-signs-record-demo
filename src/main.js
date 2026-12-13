@@ -49,9 +49,11 @@ function textControls() {
     scale = index;
     document.documentElement.dataset.scale = index;
     try { localStorage.setItem(preferenceKey, String(index)); } catch { /* Optional preference. */ }
-    choices.forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === index)));
+    app.querySelectorAll('[data-text-scale]').forEach(choice => {
+      choice.setAttribute('aria-pressed', String(Number(choice.dataset.textScale) === index));
+    });
     currentPage?.resizeText?.();
-  }, 'btn scale-option', { 'aria-label': description, 'aria-pressed': String(index) }));
+  }, 'btn scale-option', { 'aria-label': description, 'aria-pressed': String(index === scale), 'data-text-scale': index }));
   return el('div', { class: 'text-controls' }, el('span', {}, 'Text Size'),
     el('div', { class: 'scale-options', role: 'group', 'aria-label': 'Text size' }, choices));
 }
@@ -87,7 +89,7 @@ function showWorkspace() {
   nav = el('nav', { class: 'app-nav', 'aria-label': 'Main navigation' }, sections.map(([label, glyph]) =>
     button([icon(glyph), el('span', {}, label)], () => openPage(label, true), 'btn nav-button', { 'data-page': label })));
   main = el('main', { class: 'shell workspace', id: 'main' });
-  const guide = createGuide(__DEMO__);
+  const guide = createGuide(__DEMO__, textControls());
   const guideButton = button([icon('question-circle'), 'Gabay'], () => guide.open(guideButton),
     'btn btn-outline-primary', { lang: 'fil', 'aria-haspopup': 'dialog' });
   app.replaceChildren(

@@ -1,6 +1,7 @@
 import { button, el, failure, notice } from '../components/dom.js';
 import { recordForm } from '../components/record-form.js';
 import { readingCard } from '../components/reading.js';
+import { reportDownload } from '../components/report-download.js';
 import { dayBounds, displayDate, displayTime } from '../utils/datetime.js';
 import { groups, groupValue } from '../utils/validation.js';
 
@@ -15,7 +16,8 @@ export function historyPage(store) {
   const activity = el('div');
   const dialogs = el('div');
   const node = el('section', {},
-    el('h1', { tabindex: '-1' }, 'History'),
+    el('div', { class: 'page-heading-actions' },
+      el('h1', { tabindex: '-1' }, 'History'), reportDownload(store)),
     el('section', { class: 'panel history-panel', 'aria-label': 'Record history' },
       el('div', { class: 'filters' }, el('div', { class: 'field' }, el('label', { for: date.id }, 'Filter by Date'), date), clear),
       activity, results),

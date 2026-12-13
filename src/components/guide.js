@@ -1,7 +1,13 @@
 import { button, el, icon } from './dom.js';
 
-const seenKey = 'vital-signs-guide-seen-v1';
+const seenKey = 'vital-signs-guide-seen-v2';
 const steps = [
+  {
+    title: 'Palakihin ang mga letra',
+    icon: 'type',
+    color: 'amber',
+    text: 'Pindutin ang A+ para lumaki ang mga letra o A++ para mas malaki pa. Makikita rin ang mga button na ito sa itaas ng website.',
+  },
   {
     title: 'Buksan ang Record',
     icon: 'calendar-check',
@@ -24,17 +30,11 @@ const steps = [
     title: 'Balikan ang History at Trends',
     icon: 'graph-up',
     color: 'violet',
-    text: 'Sa History, makikita ang mga naunang entry. Pindutin ang Edit kung may kailangang itama. Sa Trends, pumili ng sukat at petsa para makita ang graph. Pindutin ang isang tuldok para sa eksaktong petsa, oras, at sukat.',
-  },
-  {
-    title: 'Palakihin ang mga letra',
-    icon: 'type',
-    color: 'amber',
-    text: 'Pindutin ang A+ o A++ sa itaas para mas madaling basahin. Buksan ulit ang Gabay anumang oras.',
+    text: 'Sa History, balikan o itama ang mga entry. Sa Trends, tingnan ang graphs. Pindutin ang PDF para sa doktor para ma-download at ma-print ang readings at graphs ng huling 7 o 30 araw.',
   },
 ];
 
-export function createGuide(isDemo) {
+export function createGuide(isDemo, sizeControls) {
   let seen = false;
   let index = 0;
   let returnFocus;
@@ -43,7 +43,8 @@ export function createGuide(isDemo) {
   const illustration = el('span', { class: 'guide-icon', 'aria-hidden': 'true' });
   const copy = el('p', { lang: 'fil' });
   const tip = el('p', { class: 'guide-tip', lang: 'fil' });
-  const card = el('div', { class: 'guide-card', lang: 'fil' }, illustration, title, copy, tip);
+  const sizing = el('div', { class: 'guide-sizing' }, sizeControls);
+  const card = el('div', { class: 'guide-card', lang: 'fil' }, illustration, title, copy, sizing, tip);
   const back = button('Bumalik', () => move(-1), 'btn btn-outline-primary');
   const next = button('Susunod', () => {
     if (index === steps.length - 1) dialog.close();
@@ -72,6 +73,7 @@ export function createGuide(isDemo) {
     title.textContent = step.title;
     title.setAttribute('aria-label', progress.textContent + ': ' + step.title);
     copy.textContent = step.text;
+    sizing.hidden = index !== 0;
     tip.hidden = !(isDemo && index === 0);
     tip.textContent = isDemo
       ? 'Subukan gamit ang halimbawang sukat. Nabubura ang mga inilagay kapag ni-refresh ang page. Gumamit ng pribadong bersyon para sa totoong readings.'

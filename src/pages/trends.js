@@ -1,5 +1,6 @@
 import { Chart, LineController, LineElement, PointElement, LinearScale, Legend, Tooltip } from 'chart.js';
 import { button, el, failure, notice } from '../components/dom.js';
+import { reportDownload } from '../components/report-download.js';
 import { displayDate, displayTick, displayTime, localFields, recentBounds } from '../utils/datetime.js';
 import { groups, measurements } from '../utils/validation.js';
 
@@ -16,7 +17,8 @@ export function trendsPage(store) {
     el('option', { value: 'all' }, 'All Records'));
   const results = el('div');
   const node = el('section', {},
-    el('h1', { tabindex: '-1' }, 'Trends'),
+    el('div', { class: 'page-heading-actions' },
+      el('h1', { tabindex: '-1' }, 'Trends'), reportDownload(store)),
     el('section', { class: 'panel trends-panel', 'aria-label': 'Measurement trends' },
       el('div', { class: 'filters' },
         el('div', { class: 'field' }, el('label', { for: metric.id }, 'Measurement'), metric),

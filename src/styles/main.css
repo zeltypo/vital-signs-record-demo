@@ -77,6 +77,8 @@ p { overflow-wrap: anywhere; }
 .nav-button { color: #334e6f; padding-inline: 1rem; }
 .nav-button[aria-current="page"] { color: #1948a1; background: #e5efff; border-color: #cbddf7; }
 .workspace { padding-block: 1rem .45rem; }
+.page-heading-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .65rem; }
+.page-heading-actions h1 { margin: 0; }
 .record-page, .login-panel { max-width: 48rem; margin-inline: auto; }
 .page-intro { color: var(--muted); margin-bottom: 1.2rem; }
 .panel {
