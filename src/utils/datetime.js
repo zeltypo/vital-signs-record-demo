@@ -12,7 +12,7 @@ const hoursFormat = new Intl.DateTimeFormat(locale, {
   timeZone, hour: 'numeric', minute: '2-digit', hour12: true,
 });
 const tickFormat = new Intl.DateTimeFormat(locale, {
-  timeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true,
+  timeZone, month: 'short', day: 'numeric',
 });
 
 export function localFields(instant = new Date()) {

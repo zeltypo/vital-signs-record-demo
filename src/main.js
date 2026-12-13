@@ -1,7 +1,9 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './styles/main.css';
+import './styles/guide.css';
 import { button, el, failure, icon, notice } from './components/dom.js';
+import { createGuide } from './components/guide.js';
 import { recordPage } from './pages/record.js';
 import { historyPage } from './pages/history.js';
 
@@ -54,10 +56,10 @@ function textControls() {
     el('div', { class: 'scale-options', role: 'group', 'aria-label': 'Text size' }, choices));
 }
 
-function topBar(showName, signOut) {
+function topBar(showName, signOut, guideButton) {
   return el('header', { class: 'app-header' }, el('div', { class: 'shell header-inner' },
     el('div', { class: 'brand' }, el('span', { class: 'brand-icon' }, icon('activity')), showName ? appName : null),
-    el('div', { class: 'header-controls' }, textControls(),
+    el('div', { class: 'header-controls' }, textControls(), guideButton,
       signOut && button('Sign Out', signOut, 'btn btn-outline-primary sign-out'))));
 }
 
@@ -85,11 +87,15 @@ function showWorkspace() {
   nav = el('nav', { class: 'app-nav', 'aria-label': 'Main navigation' }, sections.map(([label, glyph]) =>
     button([icon(glyph), el('span', {}, label)], () => openPage(label, true), 'btn nav-button', { 'data-page': label })));
   main = el('main', { class: 'shell workspace', id: 'main' });
+  const guide = createGuide(__DEMO__);
+  const guideButton = button([icon('question-circle'), 'Gabay'], () => guide.open(guideButton),
+    'btn btn-outline-primary', { lang: 'fil', 'aria-haspopup': 'dialog' });
   app.replaceChildren(
     el('a', { href: '#main', class: 'visually-hidden-focusable skip-link' }, 'Skip to content'),
-    topBar(true, __DEMO__ ? null : signOut),
-    el('div', { class: 'shell nav-shell' }, nav), main, footer());
+    topBar(true, __DEMO__ ? null : signOut, guideButton),
+    el('div', { class: 'shell nav-shell' }, nav), main, footer(), guide.dialog);
   openPage('Record');
+  guide.open(guideButton, true);
 }
 
 async function openPage(section, focusHeading = false) {
@@ -101,17 +107,16 @@ async function openPage(section, focusHeading = false) {
     if (item.dataset.page === section) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   });
-  const banner = __DEMO__ ? notice('Demo — Fictional Data Only. Changes reset when you reload.') : null;
   try {
     if (section === 'Record') currentPage = recordPage(store, appName, consent);
     if (section === 'History') currentPage = historyPage(store);
     if (section === 'Trends') {
-      main.replaceChildren(...(banner ? [banner] : []), notice('Loading trends…'));
+      main.replaceChildren(notice('Loading trends…'));
       const { trendsPage } = await import('./pages/trends.js');
       if (request !== pageRequest) return;
       currentPage = trendsPage(store);
     }
-    main.replaceChildren(...(banner ? [banner] : []), currentPage.node);
+    main.replaceChildren(currentPage.node);
     if (focusHeading) currentPage.node.querySelector('h1')?.focus();
     currentPage.start?.();
   } catch {

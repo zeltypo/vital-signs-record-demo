@@ -1,0 +1,65 @@
+.guide-dialog {
+  width: min(32rem, calc(100% - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: clamp(.65rem, 3vw, 1.3rem);
+}
+
+.guide-heading,
+.guide-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.guide-heading h2 { margin: 0; font-size: 1.35rem; }
+.guide-close { font-size: .84rem; }
+.guide-progress {
+  display: inline-block;
+  margin: .7rem 0 .55rem;
+  border-radius: .45rem;
+  padding: .15rem .55rem;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.guide-card {
+  --guide-accent: #1748a8;
+  --guide-surface: #edf5ff;
+  border-left: .28rem solid var(--guide-accent);
+  border-radius: .75rem;
+  background: var(--guide-surface);
+  padding: .8rem;
+}
+
+.guide-card[data-color="rose"] { --guide-accent: #9b2352; --guide-surface: #fdf0f5; }
+.guide-card[data-color="green"] { --guide-accent: #146752; --guide-surface: #e9f8f0; }
+.guide-card[data-color="violet"] { --guide-accent: #5f34a0; --guide-surface: #f4eeff; }
+.guide-card[data-color="amber"] { --guide-accent: #7a4a00; --guide-surface: #fff4dc; }
+
+.guide-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: .55rem;
+  background: white;
+  color: var(--guide-accent);
+  font-size: 1.3rem;
+}
+
+.guide-card h3 {
+  margin: .55rem 0 .35rem;
+  color: var(--guide-accent);
+  font-size: 1.24rem;
+  font-weight: 750;
+}
+
+.guide-card p { margin: 0; }
+.guide-card .guide-tip { margin-top: .65rem; font-size: .94rem; font-weight: 650; }
+.guide-actions { margin-top: .8rem; }
+.guide-next { margin-inline-start: auto; }
+.guide-dialog [hidden] { display: none; }

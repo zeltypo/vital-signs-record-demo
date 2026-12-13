@@ -1,6 +1,6 @@
 import { Chart, LineController, LineElement, PointElement, LinearScale, Legend, Tooltip } from 'chart.js';
 import { button, el, failure, notice } from '../components/dom.js';
-import { displayDate, displayTick, displayTime, recentBounds } from '../utils/datetime.js';
+import { displayDate, displayTick, displayTime, localFields, recentBounds } from '../utils/datetime.js';
 import { groups, measurements } from '../utils/validation.js';
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, Legend, Tooltip);
@@ -56,6 +56,8 @@ export function trendsPage(store) {
       results.replaceChildren(notice('No ' + group.label.toLowerCase() + ' readings in this date range.'));
       return;
     }
+    const sameDay = localFields(rows[0].recorded_at).date === localFields(rows.at(-1).recorded_at).date;
+    const tickLabel = sameDay ? displayTime : displayTick;
 
     const canvas = el('canvas', { role: 'img', 'aria-label': group.label + ' in ' + unit + '. The readings are listed below.' });
     const legend = el('ul', { class: 'chart-legend', 'aria-label': 'Chart legend' }, group.keys.map((key, index) =>
@@ -91,8 +93,12 @@ export function trendsPage(store) {
         },
         scales: {
           x: { type: 'linear', bounds: 'data', ticks: {
-            autoSkip: true, maxRotation: 0, maxTicksLimit: 4, font,
-            callback: value => displayTick(value),
+            autoSkip: true, autoSkipPadding: 18, align: 'inner', maxRotation: 0, font,
+            count: ({ chart }) => chart.width < 440 ? 2 : 4,
+            callback(value, index, ticks) {
+              const label = tickLabel(value);
+              return index > 0 && tickLabel(ticks[index - 1].value) === label ? null : label;
+            },
           } },
           y: { title: { text: unit, display: true, font }, ticks: { font } },
         },
