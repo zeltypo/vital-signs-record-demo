@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { measurements } from '../utils/validation.js';
+import { createSessionStorage } from './session-storage.js';
 
 const fields = ['id', 'recorded_at', ...Object.keys(measurements)].join(',');
 
@@ -7,7 +8,13 @@ export function createPrivateServices(url, key) {
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url) || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
     return null;
   }
-  const client = createClient(url, key, { auth: { detectSessionInUrl: false } });
+  const projectRef = new URL(url).hostname.split('.')[0];
+  // Keep the default Supabase key so existing remembered sessions still load.
+  const storageKey = 'sb-' + projectRef + '-auth-token';
+  const sessions = createSessionStorage(storageKey);
+  const client = createClient(url, key, {
+    auth: { detectSessionInUrl: false, storageKey, storage: sessions.storage },
+  });
   const table = () => client.from('vital_signs');
   function unwrap(response) {
     if (response.error) {
@@ -24,7 +31,32 @@ export function createPrivateServices(url, key) {
     return query;
   }
   return {
-    auth: client.auth,
+    auth: {
+      async signInWithPassword(credentials, remember) {
+        const finishSignIn = sessions.choose(remember);
+        try {
+          const result = await client.auth.signInWithPassword(credentials);
+          finishSignIn(!result.error && Boolean(result.data.session));
+          return result;
+        } catch (error) {
+          finishSignIn(false);
+          throw error;
+        }
+      },
+      async signOut(options) {
+        try {
+          return await client.auth.signOut(options);
+        } finally {
+          // Closing this device's session must still work if remote revocation fails.
+          sessions.clear();
+        }
+      },
+      onAuthStateChange(callback) {
+        return client.auth.onAuthStateChange((event, session) => {
+          if (event === 'INITIAL_SESSION' || sessions.ownsEvent(session)) callback(event, session);
+        });
+      },
+    },
     store: {
       async list(bounds, offset = 0, limit = 15) {
         const response = await withBounds(table().select(fields, { count: 'exact' }), bounds)

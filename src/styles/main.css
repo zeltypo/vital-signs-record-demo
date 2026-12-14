@@ -132,6 +132,11 @@ input[type=date], input[type=time] { font-size: 1rem; max-width: 100%; }
 .form-actions, .row-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .save-button { width: 100%; min-height: 54px; font-size: 1.05rem; }
 .login-form .btn:not(.save-button) { justify-self: start; }
+.remember-sign-in { padding: .1rem .65rem .55rem; border-radius: .65rem; background: #edf4ef; }
+.remember-sign-in label { display: flex; align-items: center; gap: .65rem; min-height: 48px; font-size: 1rem; font-weight: 650; cursor: pointer; }
+.remember-sign-in .form-check-input { width: 1.2rem; height: 1.2rem; margin: 0; flex: 0 0 auto; border-color: #597a6b; }
+.remember-sign-in .form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+.remember-sign-in p { font-size: .9rem; color: var(--muted); margin: 0; }
 .login-panel { max-width: 30rem; }
 .login-shell { padding-block: clamp(1rem, 6vh, 4rem); }
 .reading-card { background: #f8fbff; border: 1px solid var(--line); border-radius: .8rem; padding: .8rem; }

@@ -3,8 +3,69 @@ import assert from 'node:assert/strict';
 import { atLocalTime, dayBounds, displayTime, localFields, recentBounds } from '../src/utils/datetime.js';
 import { groupValue, groups, validate } from '../src/utils/validation.js';
 import { createDemoStore } from '../src/services/demo.js';
+import { createSessionStorage } from '../src/services/session-storage.js';
 
 const form = { date: '2026-12-13', time: '22:30' };
+
+function fakeStorage() {
+  const data = new Map();
+  return {
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: key => data.delete(key),
+  };
+}
+
+test('session storage preserves an existing remembered login and clears it on sign out', () => {
+  const key = 'sb-test-auth-token';
+  const token = { access_token: 'remembered-token' };
+  const tab = { localStorage: fakeStorage(), sessionStorage: fakeStorage() };
+  tab.localStorage.setItem(key, JSON.stringify(token));
+  const sessions = createSessionStorage(key, tab);
+  assert.equal(sessions.ownsEvent(token), true);
+  sessions.storage.removeItem(key);
+  assert.equal(tab.localStorage.getItem(key), null);
+  assert.equal(sessions.ownsEvent(null), true);
+});
+
+test('tab-only sign-in survives refresh, rejects other tabs and stays out of local storage', () => {
+  const key = 'sb-test-auth-token';
+  const token = { access_token: 'tab-token' };
+  const tab = { localStorage: fakeStorage(), sessionStorage: fakeStorage() };
+  const sessions = createSessionStorage(key, tab);
+  const restore = sessions.choose(false);
+  assert.equal(sessions.storage.getItem(key), null);
+  restore();
+  sessions.choose(false);
+  sessions.storage.setItem(key, JSON.stringify(token));
+  assert.equal(tab.localStorage.getItem(key), null);
+  const reloaded = createSessionStorage(key, tab);
+  const newTab = createSessionStorage(key, { ...tab, sessionStorage: fakeStorage() });
+  assert.equal(reloaded.ownsEvent(token), true);
+  assert.equal(reloaded.ownsEvent(null), false);
+  assert.equal(newTab.ownsEvent(token), false);
+  reloaded.storage.removeItem(key);
+  assert.equal(tab.sessionStorage.getItem(key), null);
+});
+
+test('switching auth storage replaces stale sessions in either direction', () => {
+  const key = 'sb-test-auth-token';
+  for (const remember of [true, false]) {
+    const tab = { localStorage: fakeStorage(), sessionStorage: fakeStorage() };
+    const old = remember ? tab.sessionStorage : tab.localStorage;
+    old.setItem(key, JSON.stringify({ access_token: 'old-token' }));
+    const sessions = createSessionStorage(key, tab);
+    sessions.choose(remember)(false);
+    assert.notEqual(old.getItem(key), null);
+    const finish = sessions.choose(remember);
+    sessions.storage.setItem(key, JSON.stringify({ access_token: 'new-token' }));
+    finish(true);
+    assert.equal(old.getItem(key), null);
+    assert.equal(createSessionStorage(key, tab).ownsEvent({ access_token: 'new-token' }), true);
+    sessions.clear();
+    assert.equal(createSessionStorage(key, tab).storage.getItem(key), null);
+  }
+});
 
 test('Manila date rolls over at 16:00 UTC', () => {
   assert.deepEqual(localFields('2026-12-13T16:05:00Z'), { date: '2026-12-14', time: '00:05' });

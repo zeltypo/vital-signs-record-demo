@@ -7,12 +7,20 @@ export function loginPage(auth, appName) {
     password.type = password.type === 'password' ? 'text' : 'password';
     toggle.textContent = password.type === 'password' ? 'Show Password' : 'Hide Password';
   }, 'btn btn-outline-primary', { 'aria-controls': 'password' });
+  const remember = el('input', {
+    id: 'remember-sign-in', type: 'checkbox', class: 'form-check-input',
+    'aria-describedby': 'remember-sign-in-note',
+  });
   const submit = button('Sign In', null, 'btn btn-primary save-button', { type: 'submit' });
   const status = el('div');
   const form = el('form', { class: 'login-form', onsubmit: signIn },
     el('div', { class: 'field' }, el('label', { for: 'email' }, 'Email'), email),
     el('div', { class: 'field' }, el('label', { for: 'password' }, 'Password'), password),
-    toggle, status, submit);
+    toggle,
+    el('div', { class: 'remember-sign-in', lang: 'fil' },
+      el('label', { for: remember.id }, remember, 'Tandaan ako sa device na ito'),
+      el('p', { id: 'remember-sign-in-note' }, 'I-check kung sarili mong phone o computer ito.')),
+    status, submit);
 
   async function signIn(event) {
     event.preventDefault();
@@ -20,8 +28,9 @@ export function loginPage(auth, appName) {
     status.replaceChildren(notice('Signing in…'));
     submit.disabled = true;
     try {
-      const { error } = await auth.signInWithPassword({ email: email.value.trim(), password: password.value });
-      password.value = '';
+      const { error } = await auth.signInWithPassword(
+        { email: email.value.trim(), password: password.value }, remember.checked,
+      );
       if (error) {
         status.replaceChildren(notice(error.code === 'invalid_credentials'
           ? 'Check your email and password, then try again.'
@@ -30,6 +39,7 @@ export function loginPage(auth, appName) {
     } catch (error) {
       status.replaceChildren(notice(failure(error, 'Sign-in failed. Try again.'), 'danger'));
     } finally {
+      password.value = '';
       submit.disabled = false;
     }
   }
